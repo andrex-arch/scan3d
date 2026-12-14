@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan3D AR – componenti PC in realtà aumentata</title>
+<meta name="description" content="Inquadra un componente PC con la fotocamera: il suo modello 3D appare in realtà aumentata, direttamente nel browser.">
+<style>:root{color-scheme:light dark}body{margin:16px;font-family:system-ui,sans-serif}header,footer{max-width:640px;margin:auto}footer{margin-top:24px;font-size:14px;opacity:.8}</style>
+</head>
+<body>
+<header>
+<h1>Scan3D AR</h1>
+<p>Premi "Avvia la scansione AR" e inquadra un componente reale — scheda video, scheda madre, alimentatore, RAM, dissipatore, ventola, hard disk, case. Appena viene riconosciuto, il suo <strong>modello 3D (caricato da internet)</strong> appare in <strong>realtà aumentata</strong> sopra la scena della fotocamera. Puoi anche scaricarlo in STL.</p>
+</header>
+<scan-3d></scan-3d>
+<footer>
+<p>Le foto vengono elaborate sul tuo dispositivo e non vengono caricate online.</p>
+<p><a id="repo" hidden>Codice su GitHub</a></p>
+</footer>
+<script src="vendor/three.min.js"></script>
+<script src="scan3d.js?v=22"></script>
+<script>
+// Su GitHub Pages ricava da solo il link al repository
+if (location.hostname.endsWith('.github.io')) {
+  const user = location.hostname.split('.')[0];
+  const name = location.pathname.split('/')[1] || location.hostname;
+  const a = document.getElementById('repo');
+  a.href = `https://github.com/${user}/${name}`;
+  a.hidden = false;
+}
+</script>
+</body>
+</html>
