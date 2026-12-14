@@ -1,0 +1,773 @@
+[
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-0.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-1.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-2.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-3.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-4.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-5.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-0.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-1.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-2.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-3.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-4.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-5.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-0.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-1.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-2.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-3.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-4.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-5.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-0.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-1.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-2.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-3.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-4.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-5.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-0.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-1.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-2.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-3.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-4.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-5.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-0.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-1.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-2.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-3.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-4.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-5.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-0.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-1.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-2.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-3.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-4.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-5.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Case del PC",
+  "file": "reali/case-0.jpg",
+  "model": "case",
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Case del PC",
+  "file": "reali/case-2.jpg",
+  "model": "case",
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Case del PC",
+  "file": "reali/case-3.jpg",
+  "model": "case",
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Case del PC",
+  "file": "reali/case-4.jpg",
+  "model": "case",
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Case del PC",
+  "file": "reali/case-5.jpg",
+  "model": "case",
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "PC completo",
+  "file": "homebuiltpc.jpg",
+  "model": "case",
+  "ritagli": [
+   {
+    "x": 0.08,
+    "y": 0.02,
+    "w": 0.86,
+    "h": 0.96
+   }
+  ],
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-6.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-7.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-8.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-9.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-6.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-7.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-8.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-9.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-6.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-7.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-8.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-9.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-6.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-7.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-8.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-9.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-6.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-7.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-8.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-9.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-6.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-7.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-8.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-6.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-7.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-8.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-9.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Case del PC",
+  "file": "reali/case-6.jpg",
+  "model": "case",
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Case del PC",
+  "file": "reali/case-7.jpg",
+  "model": "case",
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Case del PC",
+  "file": "reali/case-8.jpg",
+  "model": "case",
+  "glb": "https://static.poly.pizza/5ebc59ac-bda8-4859-a207-0ae0b666fa56.glb",
+  "glb_credit": "Computer Tower by Ethan Yawney (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-30.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-31.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-32.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-33.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda video",
+  "file": "reali/scheda-video-34.jpg",
+  "model": "scheda-video",
+  "glb": "https://static.poly.pizza/94cc02b3-3cd1-447a-b79a-2ae808b78391.glb",
+  "glb_credit": "Graphics card by pgonarg (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-28.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-29.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-30.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-31.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Scheda madre",
+  "file": "reali/scheda-madre-32.jpg",
+  "model": "scheda-madre",
+  "glb": "https://static.poly.pizza/dd7ae7db-b993-4d94-b0e4-4385ae43776a.glb",
+  "glb_credit": "Circuit board by Bill Baran (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-30.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-31.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-32.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-33.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Alimentatore",
+  "file": "reali/alimentatore-34.jpg",
+  "model": "alimentatore",
+  "glb": "https://static.poly.pizza/89dde140-cc3f-4ede-b4d3-deed89a2f8a2.glb",
+  "glb_credit": "Power box by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-29.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-30.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-31.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-32.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Memoria RAM",
+  "file": "reali/ram-33.jpg",
+  "model": "ram",
+  "glb": "https://static.poly.pizza/37f8e517-8a9d-48b7-b7cb-18d2a06999aa.glb",
+  "glb_credit": "Ram by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-24.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-25.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-30.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-33.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Dissipatore CPU",
+  "file": "reali/dissipatore-34.jpg",
+  "model": "dissipatore",
+  "glb": "https://static.poly.pizza/a410e1d9-246d-4613-89a3-90001853c6a2.glb",
+  "glb_credit": "Water Cooler by J-Toastie (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Ventola",
+  "file": "reali/ventola-26.jpg",
+  "model": "ventola",
+  "glb": "https://static.poly.pizza/d1ac7a3a-a393-46e3-bc13-661126ce4048.glb",
+  "glb_credit": "Large fan by Poly by Google (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-20.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-21.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-31.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-32.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ },
+ {
+  "name": "Hard disk",
+  "file": "reali/hard-disk-33.jpg",
+  "model": "hard-disk",
+  "glb": "https://static.poly.pizza/7c70f3f5-0d7a-4cbd-bd02-c4f6797aef3f.glb",
+  "glb_credit": "SSD by iPoly3D (Poly Pizza, CC0)"
+ }
+]
