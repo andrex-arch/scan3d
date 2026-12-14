@@ -1,33 +1,111 @@
 <!doctype html>
 <html lang="it">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scan3D AR – componenti PC in realtà aumentata</title>
-<meta name="description" content="Inquadra un componente PC con la fotocamera: il suo modello 3D appare in realtà aumentata, direttamente nel browser.">
-<style>:root{color-scheme:light dark}body{margin:16px;font-family:system-ui,sans-serif}header,footer{max-width:640px;margin:auto}footer{margin-top:24px;font-size:14px;opacity:.8}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scan3D AR – componenti PC in realtà aumentata</title>
+  <meta name="theme-color" content="#081525">
+  <meta name="description"
+    content="Inquadra un componente PC con la fotocamera: il suo modello 3D appare in realtà aumentata, direttamente nel browser.">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      background: #081525;
+      color: #e8eef8
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: clamp(18px, 4vw, 48px) 18px;
+      background: radial-gradient(ellipse at 50% -15%, #183b5e 0%, #0b1b2d 42%, #07111f 100%)
+    }
+
+    header,
+    footer {
+      max-width: 900px;
+      margin: auto
+    }
+
+    header {
+      padding: clamp(20px, 4vw, 38px);
+      border: 1px solid #29435f;
+      border-radius: 24px;
+      background: #10243acc;
+      box-shadow: 0 18px 48px #02081755
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: -.05em;
+      background: linear-gradient(100deg, #fff, #74c7ff);
+      background-clip: text;
+      color: transparent
+    }
+
+    header p {
+      max-width: 72ch;
+      margin: 0;
+      color: #bdcde0;
+      line-height: 1.75
+    }
+
+    footer {
+      margin-top: 28px;
+      padding: 18px 4px;
+      color: #8da5bf;
+      font-size: 13px;
+      line-height: 1.6
+    }
+
+    a {
+      color: #69bdff
+    }
+
+    @media(max-width:600px) {
+      body {
+        padding: 14px
+      }
+
+      header {
+        border-radius: 18px
+      }
+    }
+  </style>
 </head>
+
 <body>
-<header>
-<h1>Scan3D AR</h1>
-<p>Premi "Avvia la scansione AR" e inquadra un componente reale — scheda video, scheda madre, alimentatore, RAM, dissipatore, ventola, hard disk, case. Appena viene riconosciuto, il suo <strong>modello 3D (caricato da internet)</strong> appare in <strong>realtà aumentata</strong> sopra la scena della fotocamera. Puoi anche scaricarlo in STL.</p>
-</header>
-<scan-3d></scan-3d>
-<footer>
-<p>Le foto vengono elaborate sul tuo dispositivo e non vengono caricate online.</p>
-<p><a id="repo" hidden>Codice su GitHub</a></p>
-</footer>
-<script src="vendor/three.min.js"></script>
-<script src="scan3d.js?v=22"></script>
-<script>
-// Su GitHub Pages ricava da solo il link al repository
-if (location.hostname.endsWith('.github.io')) {
-  const user = location.hostname.split('.')[0];
-  const name = location.pathname.split('/')[1] || location.hostname;
-  const a = document.getElementById('repo');
-  a.href = `https://github.com/${user}/${name}`;
-  a.hidden = false;
-}
-</script>
+  <header>
+    <h1>Scan3D AR</h1>
+    <p>Premi "Avvia la scansione AR" e inquadra un componente reale — scheda video, scheda madre, alimentatore, RAM,
+      dissipatore, ventola, hard disk, case. Appena viene riconosciuto, il suo <strong>modello 3D (caricato da
+        internet)</strong> appare in <strong>realtà aumentata</strong> sopra la scena della fotocamera. Puoi anche
+      scaricarlo in STL.</p>
+  </header>
+  <scan-3d></scan-3d>
+  <footer>
+    <p>Le foto vengono elaborate sul tuo dispositivo e non vengono caricate online.</p>
+    <p><a id="repo" hidden>Codice su GitHub</a></p>
+  </footer>
+  <script src="vendor/three.min.js"></script>
+  <script src="scan3d.js?v=23"></script>
+  <script>
+    // Su GitHub Pages ricava da solo il link al repository
+    if (location.hostname.endsWith('.github.io')) {
+      const user = location.hostname.split('.')[0];
+      const name = location.pathname.split('/')[1] || location.hostname;
+      const a = document.getElementById('repo');
+      a.href = `https://github.com/${user}/${name}`;
+      a.hidden = false;
+    }
+  </script>
 </body>
+
 </html>

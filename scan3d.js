@@ -298,15 +298,24 @@ class Scan3D extends HTMLElement {
     if (this.shadowRoot) return;
     const r = this.attachShadow({ mode: 'open' });
     r.innerHTML = `<style>
-      :host{display:block;font-family:system-ui,sans-serif;max-width:640px;margin:auto}
-      .view{position:relative}
-      video{width:100%;display:block}[hidden]{display:none!important}
-      canvas{width:100%;aspect-ratio:1;background:#16324f;touch-action:none;display:block}
+      :host{display:block;font-family:Inter,ui-sans-serif,system-ui,sans-serif;max-width:900px;margin:28px auto;color:#e8eef8}
+      *{box-sizing:border-box}
+      .view{position:relative;overflow:hidden;border:1px solid #29435f;border-radius:22px;background:linear-gradient(145deg,#10243a,#071321);box-shadow:0 18px 48px #02081766;aspect-ratio:4/3}
+      video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;background:#071321}
+      [hidden]{display:none!important}
+      canvas{position:relative;z-index:1;width:100%;height:100%;aspect-ratio:4/3;background:linear-gradient(145deg,#10243a,#071321);touch-action:none;display:block}
+      .view.scanning canvas{background:transparent}
       .view.ar canvas{position:absolute;inset:0;aspect-ratio:auto;height:100%;background:transparent}
-      label,button{display:inline-block;margin:8px 8px 0 0;padding:12px 16px;border:0;border-radius:6px;background:#f2b134;color:#16324f;font:600 16px system-ui;cursor:pointer}
-      button:disabled{opacity:.4} input[type=file]{position:absolute;opacity:0;width:1px}
-      .r{display:block;background:none;padding:8px 0;color:inherit;font-weight:400}
-      .r input{width:100%}</style>
+      #msg{padding:12px 16px;border:1px solid #29435f;border-radius:12px;background:#10243a;color:#c5d5e8;line-height:1.5}
+      label,button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:8px 8px 0 0;padding:12px 18px;border:1px solid #3c5876;border-radius:12px;background:#18334f;color:#eef6ff;font:650 15px system-ui;cursor:pointer;transition:background .2s,transform .2s,border-color .2s}
+      button:hover,label:hover{background:#245078;border-color:#65b8f5;transform:translateY(-1px)}
+      #live{background:linear-gradient(120deg,#1685d5,#2563eb);border-color:#3a9bea;color:white}
+      button:disabled{opacity:.45;cursor:wait;transform:none}
+      input[type=file]{position:absolute;opacity:0;width:1px}
+      .r{display:block;background:#10243a;padding:14px 16px;color:#dce8f5;font-weight:500;border:1px solid #29435f;border-radius:12px}
+      .r input{width:100%;accent-color:#36a9f5;margin-top:10px}
+      .tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+      @media(max-width:600px){:host{margin:14px auto}.view{border-radius:16px}label,button{padding:11px 13px;font-size:14px}}</style>
       <div class="view">
       <video muted playsinline hidden></video>
       <canvas></canvas>
@@ -315,6 +324,7 @@ class Scan3D extends HTMLElement {
       <button id="live">Avvia la scansione AR</button>
       <button id="xrar" hidden>Posiziona nel tuo spazio (AR WebXR)</button>
       <button id="stl" disabled>Scarica STL</button>
+      <label class="r">Dimensione modello <input id="zoom" type="range" min="130" max="340" value="220" step="5"></label>
 `;
     this.$ = s => r.querySelector(s);
     const canvas = this.$('canvas');
@@ -356,6 +366,7 @@ class Scan3D extends HTMLElement {
         .then(ok => { this.xrOK = ok; })
         .catch(() => {});
     this.$('#stl').onclick = () => this.download();
+    this.$('#zoom').oninput = e => { this.camera.position.z = Number(e.target.value); this.draw(); };
     new ResizeObserver(() => this.draw()).observe(canvas);
     this.refs = [];
     this.ready = this.init();
@@ -530,24 +541,37 @@ class Scan3D extends HTMLElement {
     if (this.mesh) x.fillText('Anteprima WebGL non disponibile: scarica lo STL', w / 2, h / 2 + w / 20);
   }
   async start() {
-    const btn = this.$('#live'), v = this.$('video');
+    const btn = this.$('#live'), v = this.$('video'), view = this.$('.view');
     btn.disabled = true;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      this.say('Fotocamera non supportata: apri il sito in HTTPS con un browser compatibile.');
+      btn.disabled = false; return;
+    }
     try {
-      await this.ready;
-    } catch { btn.disabled = false; return; }
-    if (!this.refs.length) { this.say('Nessuna immagine configurata.'); btn.disabled = false; return; }
-    try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-      v.srcObject = this.stream; v.hidden = false;
+      // Apri subito la fotocamera: il caricamento AI prosegue dopo la comparsa del video.
+      this.say('Attivazione della fotocamera…');
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false
+      });
+      v.srcObject = this.stream;
+      v.hidden = false;
+      view.classList.add('scanning');
       await v.play();
       this.clear();
       btn.textContent = 'Ferma la scansione';
+      this.say('Fotocamera attiva. Preparo il riconoscimento…');
+      await this.ready;
+      if (!this.stream) return;
+      if (!this.refs.length) { this.say('Nessuna immagine configurata.'); this.stop(); return; }
       this.scan(this.stream);
     } catch (e) {
+      console.warn('Avvio scansione:', e);
       this.stop();
-      this.say('Fotocamera non disponibile. Apri la pagina in HTTPS e consenti l\u2019accesso.');
+      this.say('Fotocamera non disponibile. Apri la pagina in HTTPS e consenti l’accesso alla fotocamera.');
+    } finally {
+      btn.disabled = false;
     }
-    btn.disabled = false;
   }
   async scan(stream) {
     // consenso nel tempo: piu robusto del margine istantaneo. La stessa classe deve
@@ -580,7 +604,7 @@ class Scan3D extends HTMLElement {
     if (this.stream) this.stream.getTracks().forEach(t => t.stop());
     this.stream = null;
     this.$('video').hidden = true;
-    this.$('.view').classList.remove('ar');
+    this.$('.view').classList.remove('ar', 'scanning');
     this.$('canvas').style.aspectRatio = '';
     this.$('#live').textContent = 'Avvia la scansione AR';
   }
