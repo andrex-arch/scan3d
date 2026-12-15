@@ -2,7 +2,7 @@
 
 Inquadra un **componente reale del PC** con la fotocamera: appena viene riconosciuto, il suo **modello 3D caricato da internet (GLB)** appare in **realtà aumentata** sopra la scena, direttamente nel browser. Il modello si può scaricare in STL. Non serve installare nulla.
 
-**Provalo:** `https://andrex-arch.github.io/scan3d/`
+**Provalo:** `https://github.com/andrex-arch/scan3d-nuovo`
 
 ## Come si usa
 
@@ -71,7 +71,7 @@ Le immagini vengono elaborate sul tuo dispositivo e non vengono caricate online.
 1. Crea un repository **pubblico** su GitHub.
 2. Con **Add file → Upload files** carica `index.html`, `scan3d.js`, `README.md` e tutta la cartella `riferimenti/` (inclusi `reali/` e `ATTRIBUZIONE.md`) nella cartella principale. In totale sono ~10 MB, ben dentro il limite di 1 GB di GitHub Pages.
 3. Vai in **Settings → Pages**, scegli **Deploy from a branch**, ramo `main`, cartella `/ (root)`, poi **Save**.
-4. Dopo qualche minuto l’indirizzo `https://andrex-arch.github.io/scan3d/` è pronto: GitHub Pages serve in **HTTPS**, quindi la fotocamera funziona senza configurazioni aggiuntive. Le immagini di riferimento vengono caricate dal repository stesso e restano sul dispositivo dell’utente.
+4. Dopo qualche minuto l’indirizzo `https://github.com/andrex-arch/scan3d-nuovo` è pronto: GitHub Pages serve in **HTTPS**, quindi la fotocamera funziona senza configurazioni aggiuntive. Le immagini di riferimento vengono caricate dal repository stesso e restano sul dispositivo dell’utente.
 
 ## Inserire lo scanner in un altro sito
 

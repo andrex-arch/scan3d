@@ -312,8 +312,7 @@ class Scan3D extends HTMLElement {
       #live{background:linear-gradient(120deg,#1685d5,#2563eb);border-color:#3a9bea;color:white}
       button:disabled{opacity:.45;cursor:wait;transform:none}
       input[type=file]{position:absolute;opacity:0;width:1px}
-      .r{display:block;background:#10243a;padding:14px 16px;color:#dce8f5;font-weight:500;border:1px solid #29435f;border-radius:12px}
-      .r input{width:100%;accent-color:#36a9f5;margin-top:10px}
+      .gesture-hint{margin:8px 0 0;color:#9fb5cc;font-size:13px;line-height:1.5}
       .tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
       @media(max-width:600px){:host{margin:14px auto}.view{border-radius:16px}label,button{padding:11px 13px;font-size:14px}}</style>
       <div class="view">
@@ -324,7 +323,7 @@ class Scan3D extends HTMLElement {
       <button id="live">Avvia la scansione AR</button>
       <button id="xrar" hidden>Posiziona nel tuo spazio (AR WebXR)</button>
       <button id="stl" disabled>Scarica STL</button>
-      <label class="r">Dimensione modello <input id="zoom" type="range" min="130" max="340" value="220" step="5"></label>
+      <p class="gesture-hint">Gesti: trascina con un dito per ruotare il modello; usa due dita per ingrandirlo o rimpicciolirlo.</p>
 `;
     this.$ = s => r.querySelector(s);
     const canvas = this.$('canvas');
@@ -345,14 +344,47 @@ class Scan3D extends HTMLElement {
     const fill = new THREE.DirectionalLight(0xdfe9ff, 0.4);
     fill.position.set(2, -0.6, 1.5);
     this.scene.add(key, fill);
-    let last = null;
-    canvas.onpointerdown = e => { last = e; canvas.setPointerCapture(e.pointerId); };
-    canvas.onpointerup = canvas.onpointercancel = () => last = null;
+    // Un dito ruota il modello; due dita controllano la scala con il pinch.
+    const pointers = new Map();
+    let lastPoint = null, pinchStart = 0, pinchScale = 1;
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    canvas.onpointerdown = e => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      canvas.setPointerCapture(e.pointerId);
+      if (pointers.size === 1) lastPoint = { x: e.clientX, y: e.clientY };
+      if (pointers.size === 2 && this.mesh) {
+        const pts = [...pointers.values()];
+        pinchStart = Math.max(1, distance(pts[0], pts[1]));
+        pinchScale = this.mesh.scale.x;
+      }
+    };
+    const releasePointer = e => {
+      pointers.delete(e.pointerId);
+      if (pointers.size === 1) {
+        const p = [...pointers.values()][0];
+        lastPoint = { x: p.x, y: p.y };
+      } else {
+        lastPoint = null;
+      }
+    };
+    canvas.onpointerup = releasePointer;
+    canvas.onpointercancel = releasePointer;
     canvas.onpointermove = e => {
-      if (!last || !this.mesh || !this.renderer) return;
-      this.mesh.rotation.y += (e.clientX - last.clientX) * 0.01;
-      this.mesh.rotation.x += (e.clientY - last.clientY) * 0.01;
-      last = e; this.draw();
+      if (!pointers.has(e.pointerId)) return;
+      const previous = pointers.get(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!this.mesh || !this.renderer) return;
+      if (pointers.size >= 2) {
+        const pts = [...pointers.values()];
+        const factor = distance(pts[0], pts[1]) / Math.max(1, pinchStart);
+        const scale = THREE.MathUtils.clamp(pinchScale * factor, 0.35, 3.5);
+        this.mesh.scale.setScalar(scale);
+      } else if (lastPoint) {
+        this.mesh.rotation.y += (e.clientX - lastPoint.x) * 0.01;
+        this.mesh.rotation.x += (e.clientY - lastPoint.y) * 0.01;
+        lastPoint = { x: e.clientX, y: e.clientY };
+      }
+      this.draw();
     };
     for (const id of ['#cam', '#gal']) { const el = this.$(id); if (el) el.onchange = e => { this.load(e.target.files[0]); e.target.value = ''; }; }
     const h = this.$('#h'), inv = this.$('#inv');
@@ -366,7 +398,6 @@ class Scan3D extends HTMLElement {
         .then(ok => { this.xrOK = ok; })
         .catch(() => {});
     this.$('#stl').onclick = () => this.download();
-    this.$('#zoom').oninput = e => { this.camera.position.z = Number(e.target.value); this.draw(); };
     new ResizeObserver(() => this.draw()).observe(canvas);
     this.refs = [];
     this.ready = this.init();
@@ -474,7 +505,10 @@ class Scan3D extends HTMLElement {
     }
     const [best, second] = Object.values(scores).sort((a, b) => b.score - a.score);
     // serve superare la soglia e staccare nettamente la seconda candidata
-    const ok = best.score * 100 >= +(this.getAttribute('soglia') || 45) && (!second || best.score - second.score > +(this.getAttribute('margine') || 0.015));
+    // Accetta solo corrispondenze forti con il catalogo di immagini autorizzate.
+    // Soglia e margine più severi riducono i falsi positivi tra componenti simili.
+    const ok = best.score * 100 >= +(this.getAttribute('soglia') || 68) &&
+      (!second || best.score - second.score > +(this.getAttribute('margine') || 0.05));
     return { ...best, ok };
   }
   show(ref, score) {
@@ -580,7 +614,7 @@ class Scan3D extends HTMLElement {
     while (this.stream === stream) {
       const m = await this.match(this.$('video'));
       if (this.stream !== stream) return;
-      storia.push({ name: m.ref ? m.ref.name : null, score: m.score, ref: m.ref });
+      storia.push({ name: m.ok && m.ref ? m.ref.name : null, score: m.score, ref: m.ok ? m.ref : null });
       if (storia.length > 6) storia.shift();
       const conteggi = {};
       for (const f of storia) if (f.name) (conteggi[f.name] = conteggi[f.name] || []).push(f);
@@ -589,14 +623,14 @@ class Scan3D extends HTMLElement {
         const c = arr.length, avg = arr.reduce((s, x) => s + x.score, 0) / c;
         if (c > bestC || (c === bestC && avg > bestAvg)) { bestN = n; bestC = c; bestAvg = avg; }
       }
-      const soglia = +(this.getAttribute('soglia') || 45) / 100;
-      if (bestN && bestC >= 3 && bestAvg >= soglia) {
+      const soglia = +(this.getAttribute('soglia') || 68) / 100;
+      if (bestN && bestC >= 4 && bestAvg >= soglia) {
         const frame = storia.filter(f => f.name === bestN).pop();
         return this.show(frame.ref, bestAvg);
       }
       this.say(bestN
-        ? `Cerco… migliore candidata: ${bestN} ${Math.round(bestAvg * 100)}% (${bestC}/3 conferme). Riempi il fotogramma con il componente.`
-        : 'Cerco… inquadra un componente.');
+        ? `Verifico il riferimento… ${bestN} ${Math.round(bestAvg * 100)}% (${bestC}/4 conferme). Inquadra bene l’immagine del catalogo.`
+        : 'Cerco… inquadra una delle immagini presenti nel catalogo.');
       await new Promise(ok => setTimeout(ok, 250));
     }
   }
