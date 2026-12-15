@@ -390,7 +390,7 @@ class Scan3D extends HTMLElement {
     const h = this.$('#h'), inv = this.$('#inv');
     if (h) h.oninput = () => this.img && this.build();
     if (inv) inv.onchange = () => this.img && this.build();
-    this.$('#live').onclick = () => this.stream ? this.stop() : this.start();
+    this.$('#live').onclick = () => this.stream ? this.stop(true) : this.start();
     this.$('#xrar').onclick = () => this.startXR();
     // WebXR (Android Chrome): AR vera, con posizionamento nello spazio
     if (navigator.xr && navigator.xr.isSessionSupported)
@@ -634,13 +634,14 @@ class Scan3D extends HTMLElement {
       await new Promise(ok => setTimeout(ok, 250));
     }
   }
-  stop() {
+  stop(clearModel = false) {
     if (this.stream) this.stream.getTracks().forEach(t => t.stop());
     this.stream = null;
     this.$('video').hidden = true;
     this.$('.view').classList.remove('ar', 'scanning');
     this.$('canvas').style.aspectRatio = '';
     this.$('#live').textContent = 'Avvia la scansione AR';
+    if (clearModel) this.clear();
   }
   // AR WebXR: posiziona il modello riconosciuto nello spazio reale (Android Chrome).
   // Mirino sul pavimento/superficie, tocco per piazzare il modello.
