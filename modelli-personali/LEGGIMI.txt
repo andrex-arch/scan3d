@@ -12,7 +12,9 @@ Inserisci qui i tuoi file GLB, rinominandoli esattamente così:
   case.glb
 
 Il nome del file deve corrispondere alla categoria. Non creare sottocartelle.
-I modelli inseriti qui hanno la PRIORITÀ su quelli già inclusi e sui modelli online.
+Scan3D carica ESCLUSIVAMENTE i file GLB presenti in questa cartella.
+Non vengono caricati modelli inclusi altrove, remoti, procedurali o di fallback.
+Se il file della categoria riconosciuta manca, non viene mostrato alcun modello 3D.
 
 Formati consigliati: .glb (preferito) oppure .gltf con relative texture/file.
 Per semplicità e compatibilità usa .glb: un singolo file che contiene geometria,

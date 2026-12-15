@@ -3,6 +3,12 @@
 // librerie e pesi del modello AI sono ospitati in locale (vendor/): niente dipendenze CDN
 // (su telefono tfhub.dev e i CDN possono essere bloccati)
 const AI_SCRIPTS = ['vendor/tf.min.js', 'vendor/mobilenet.min.js', 'vendor/GLTFLoader.js'];
+// Unica lista autorizzata: vengono riconosciute/caricate solo categorie con un GLB
+// presente nella cartella modelli-personali/. Non usare asset remoti o fallback.
+const MODELLI_PERSONALI = new Set([
+  'scheda-video', 'scheda-madre', 'alimentatore', 'ram',
+  'dissipatore', 'ventola', 'hard-disk', 'case'
+]);
 const loadScript = src => new Promise((ok, ko) => {
   const s = document.createElement('script');
   s.src = src; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); };
@@ -416,8 +422,10 @@ class Scan3D extends HTMLElement {
     try {
       const res = await fetch(new URL('riferimenti/vettori.json', document.baseURI), { cache: 'no-cache' });
       if (res.ok) {
-        for (const r of await res.json())
-          this.refs.push({ name: r.name, model: r.model || null, glb: r.glb || null, credit: r.credit || '', aspect: r.aspect, vectors: r.vectors });
+        for (const r of await res.json()) {
+          if (!MODELLI_PERSONALI.has(r.model)) continue;
+          this.refs.push({ name: r.name, model: r.model, credit: r.credit || '', aspect: r.aspect, vectors: r.vectors });
+        }
         this.say(this.refs.length ? 'Pronto: inquadra un componente (scheda madre, scheda video, alimentatore, RAM, ventola, hard disk, case…).' : 'Riconoscimento non disponibile: nessuna immagine configurata.');
         return;
       }
@@ -433,6 +441,7 @@ class Scan3D extends HTMLElement {
       const prep = [];
       let i = 0, fallite = 0;
       for (const r of voci) {
+        if (!MODELLI_PERSONALI.has(r.model)) continue;
         this.say(`Carico i riferimenti… ${++i}/${voci.length}`);
         try {
           const img = await loadImage(new URL(r.file, list).href);
@@ -450,7 +459,7 @@ class Scan3D extends HTMLElement {
       for (const p of prep) { allCrops.push(crop(p.t, p.aspect, 1), crop(p.t, p.aspect, 0.85)); }
       const vecs = allCrops.length ? await this.embed(allCrops) : [];
       prep.forEach((p, k) => this.refs.push({
-        name: p.r.name, model: p.r.model || null, glb: p.r.glb || null,
+        name: p.r.name, model: p.r.model,
         credit: p.r.glb_credit || '', img: p.t, aspect: p.aspect, vectors: [vecs[k * 2], vecs[k * 2 + 1]]
       }));
     } catch (e) {
@@ -724,44 +733,11 @@ class Scan3D extends HTMLElement {
     URL.revokeObjectURL(url);
   }
   build() {
-    // seleziona il GLB locale dedicato o il modello procedurale di fallback
-    if (this.ref && (this.ref.glb || (this.ref.model && COSTRUTTORI[this.ref.model]))) return this.buildModel();
-    const k = 200 / Math.max(this.img.width, this.img.height);
-    const w = Math.max(2, Math.round(this.img.width * k)), h = Math.max(2, Math.round(this.img.height * k));
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const x = c.getContext('2d');
-    if (!x) { this.say('Contesto canvas non disponibile su questo dispositivo.'); return; }
-    x.drawImage(this.img, 0, 0, w, h);
-    const px = x.getImageData(0, 0, w, h).data;
-    const depth = +this.$('#h').value, inv = this.$('#inv').checked, s = 100 / Math.max(w, h);
-    const pos = [], col = [], idx = [], n = w * h;
-    for (const top of [true, false])
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        const p = (j * w + i) * 4;
-        let l = (0.299 * px[p] + 0.587 * px[p+1] + 0.114 * px[p+2]) / 255;
-        if (inv) l = 1 - l;
-        pos.push((i - (w-1)/2) * s, ((h-1)/2 - j) * s, top ? l * depth : -2);
-        col.push(px[p]/255, px[p+1]/255, px[p+2]/255);
-      }
-    const quad = (a, b, c, d) => idx.push(a, b, c, b, d, c);
-    for (let j = 0; j < h-1; j++) for (let i = 0; i < w-1; i++) {
-      const a = j*w + i;
-      quad(a, a+w, a+1, a+w+1);
-      quad(a+n, a+1+n, a+w+n, a+w+1+n);
-    }
-    // pareti laterali, per un solido chiuso
-    const wall = (a, b) => quad(a, b, a+n, b+n);
-    for (let i = 0; i < w-1; i++) { wall(i, i+1); wall((h-1)*w+i+1, (h-1)*w+i); }
-    for (let j = 0; j < h-1; j++) { wall((j+1)*w, j*w); wall(j*w+w-1, (j+1)*w+w-1); }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setIndex(idx); g.computeVertexNormals();
-    const rot = this.mesh ? this.mesh.rotation.clone() : new THREE.Euler(-0.5, 0.3, 0);
+    // Nessuna geometria generata o modello alternativo: solo GLB personali autorizzati.
+    if (this.ref && MODELLI_PERSONALI.has(this.ref.model)) return this.buildModel();
     this.removeMesh();
-    this.mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
-    this.mesh.rotation.copy(rot); this.scene.add(this.mesh); this.draw();
-    this.$('#stl').disabled = false;
+    this.$('#stl').disabled = true;
+    this.say('Nessun modello personale autorizzato per questo riconoscimento.');
   }
   // carica un modello GLB locale o della libreria (una sola volta per URL),
   // normalizzato a ~95 unità mantenendo geometrie e materiali originali
@@ -783,51 +759,30 @@ class Scan3D extends HTMLElement {
     });
   }
   async buildModel() {
+    const modello = this.ref && this.ref.model;
+    if (!MODELLI_PERSONALI.has(modello) || !THREE.GLTFLoader) {
+      this.removeMesh();
+      this.say('Modello non autorizzato: sono ammessi solo i modelli in modelli-personali/.');
+      return;
+    }
     const rot = this.mesh ? this.mesh.rotation.clone() : new THREE.Euler(-0.4, 0.4, 0);
     this.removeMesh();
-    let obj = null;
-    // Priorità dei modelli:
-    // 1) file personali inseriti dall'utente in modelli-personali/<categoria>.glb;
-    // 2) asset locali già inclusi (case e dissipatore);
-    // 3) GLB remoto nel catalogo;
-    // 4) modello procedurale di riserva.
-    const modello = this.ref && this.ref.model;
-    if (modello && THREE.GLTFLoader) {
-      const manuale = `modelli-personali/${modello}.glb`;
-      try {
-        this.say(`Controllo il tuo modello 3D per ${this.ref.name}…`);
-        obj = await this.loadGLB(manuale);
-        this.say(`Modello personale caricato: ${this.ref.name}.`);
-      } catch (e) {
-        // Nessun file personale per questa categoria: prosegue con la libreria standard.
-        console.info(`Nessun modello personale in ${manuale}; uso la libreria standard.`);
-      }
-      const locale = ['case', 'dissipatore'].includes(modello)
-        ? `modelli/${modello}.glb` : null;
-      if (!obj && locale) {
-        try {
-          obj = await this.loadGLB(locale);
-        } catch (e) {
-          console.warn(`Asset locale ${modello} non caricato:`, e);
-        }
-      }
-      if (!obj && this.ref.glb) {
-        try {
-          this.say(`Caricamento modello 3D dalla libreria: ${this.ref.name}…`);
-          obj = await this.loadGLB(this.ref.glb);
-        } catch (e) {
-          console.warn(`Modello di libreria ${modello} non raggiungibile:`, e);
-        }
-      }
+    const manuale = `modelli-personali/${modello}.glb`;
+    try {
+      this.say(`Carico il modello personale ${modello}.glb…`);
+      const obj = await this.loadGLB(manuale);
+      this.mesh = obj;
+      this.mesh.rotation.copy(rot);
+      this.scene.add(this.mesh);
+      this.draw();
+      this.say(`Modello personale caricato: ${this.ref.name}.`);
+      this.$('#stl').disabled = false;
+    } catch (e) {
+      console.warn(`Modello personale non disponibile: ${manuale}`, e);
+      this.removeMesh();
+      this.$('#stl').disabled = true;
+      this.say(`Modello personale mancante: aggiungi ${modello}.glb in modelli-personali/. Nessun altro modello verrà caricato.`);
     }
-    if (!obj && modello && COSTRUTTORI[modello]) {
-      this.say(`Uso il modello locale di riserva per ${this.ref.name}.`);
-      obj = COSTRUTTORI[modello](this.ref);
-    }
-    if (!obj) return;
-    this.mesh = obj;
-    this.mesh.rotation.copy(rot); this.scene.add(this.mesh); this.draw();
-    this.$('#stl').disabled = false;
   }
   download() {
     // raccoglie i triangoli: mesh singola (rilievo) oppure intero gruppo (modello procedurale)
