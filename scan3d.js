@@ -414,8 +414,19 @@ class Scan3D extends HTMLElement {
     this.say('Scarico le librerie…');
     // tf.min.js deve caricare PRIMA: mobilenet.min.js legge global.tf al caricamento
     await loadScript('vendor/tf.min.js');
-    // Inizializza esplicitamente il backend: alcuni dispositivi Android Chrome
-    // ritardano la selezione del backend finché non viene eseguita la prima inferenza.
+    // Android Chrome può produrre embedding WebGL diversi da quelli usati
+    // per generare il catalogo. Su Android preferiamo CPU per verificare
+    // la compatibilità numerica; se non è disponibile, manteniamo il backend
+    // selezionato automaticamente.
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    if (isAndroid && typeof tf.setBackend === 'function') {
+      try {
+        const selected = await tf.setBackend('cpu');
+        if (selected) console.info('[Scan3D] Android: backend CPU attivato');
+      } catch (e) {
+        console.warn('[Scan3D] Backend CPU non disponibile, uso quello predefinito:', e);
+      }
+    }
     await tf.ready();
     console.info('[Scan3D] TensorFlow backend:', tf.getBackend());
     await Promise.all([loadScript('vendor/mobilenet.min.js'), loadScript('vendor/GLTFLoader.js')]
@@ -529,7 +540,7 @@ class Scan3D extends HTMLElement {
     // Soglia e margine più severi riducono i falsi positivi tra componenti simili.
     const ok = best.score * 100 >= +(this.getAttribute('soglia') || 68) &&
       (!second || best.score - second.score > +(this.getAttribute('margine') || 0.05));
-    return { ...best, ok };
+    return { ...best, ok, secondScore: second ? second.score : 0 };
   }
   show(ref, score) {
     const ar = !!this.stream; // se arriva dalla livecam, resta in realta aumentata
@@ -658,6 +669,12 @@ class Scan3D extends HTMLElement {
       }
       if (this.stream !== stream) return;
       storia.push({ name: m.ok && m.ref ? m.ref.name : null, score: m.score, ref: m.ok ? m.ref : null });
+      // Diagnostica: mostra il miglior candidato anche quando non supera
+      // le soglie, così si distingue un punteggio basso da un margine insufficiente.
+      const candidato = m.ref?.name || 'nessun candidato';
+      const percentuale = Math.round((m.score || 0) * 100);
+      const distacco = Math.round(((m.score || 0) - (m.secondScore || 0)) * 100);
+      this.$('#msg').dataset.diagnostica = `${candidato}: ${percentuale}% (distacco ${distacco} punti; backend ${tf.getBackend()})`;
       if (storia.length > 6) storia.shift();
       const conteggi = {};
       for (const f of storia) if (f.name) (conteggi[f.name] = conteggi[f.name] || []).push(f);
@@ -673,7 +690,7 @@ class Scan3D extends HTMLElement {
       }
       this.say(bestN
         ? `Verifico il riferimento… ${bestN} ${Math.round(bestAvg * 100)}% (${bestC}/4 conferme). Inquadra bene l’immagine del catalogo.`
-        : 'Cerco… inquadra una delle immagini presenti nel catalogo.');
+        : `Cerco… ${this.$('#msg').dataset.diagnostica || 'inquadra una delle immagini presenti nel catalogo.'}`);
       await new Promise(ok => setTimeout(ok, 250));
     }
   }
