@@ -620,9 +620,50 @@ class Scan3D extends HTMLElement {
         audio: false
       });
       v.srcObject = this.stream;
+      v.muted = true;
+      v.playsInline = true;
+      v.autoplay = true;
       v.hidden = false;
       view.classList.add('scanning');
-      await v.play();
+
+      // Chrome Android può risolvere play() prima che il primo fotogramma
+      // sia realmente disponibile (o lasciare la Promise in sospeso).
+      // Avvia la riproduzione senza bloccare il flusso e attendi i frame video.
+      let playError = null;
+      try {
+        const playResult = v.play();
+        if (playResult && typeof playResult.catch === 'function') {
+          playResult.catch(err => { playError = err; });
+        }
+      } catch (err) {
+        playError = err;
+      }
+      await new Promise((resolve, reject) => {
+        if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
+          resolve(); return;
+        }
+        let done = false;
+        const finish = (err) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          v.removeEventListener('loadeddata', check);
+          v.removeEventListener('canplay', check);
+          v.removeEventListener('playing', check);
+          if (err) reject(err); else resolve();
+        };
+        const check = () => {
+          if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) finish();
+        };
+        const timer = setTimeout(() => {
+          const detail = playError ? ` Riproduzione: ${playError.name || playError.message}.` : '';
+          finish(new Error(`Il video della fotocamera non ha prodotto fotogrammi entro 12 secondi.${detail}`));
+        }, 12000);
+        v.addEventListener('loadeddata', check);
+        v.addEventListener('canplay', check);
+        v.addEventListener('playing', check);
+        check();
+      });
       this.clear();
       btn.textContent = 'Ferma la scansione';
       this.say('Fotocamera attiva. Preparo il riconoscimento…');
@@ -633,7 +674,7 @@ class Scan3D extends HTMLElement {
     } catch (e) {
       console.warn('Avvio scansione:', e);
       this.stop();
-      this.say('Fotocamera non disponibile. Apri la pagina in HTTPS e consenti l’accesso alla fotocamera.');
+      this.say(`La fotocamera si è aperta, ma il video non è partito correttamente: ${e.message || e.name || 'errore sconosciuto'}. Chiudi altre app che usano la fotocamera e riprova.`);
     } finally {
       btn.disabled = false;
     }
