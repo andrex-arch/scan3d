@@ -414,6 +414,10 @@ class Scan3D extends HTMLElement {
     this.say('Scarico le librerie…');
     // tf.min.js deve caricare PRIMA: mobilenet.min.js legge global.tf al caricamento
     await loadScript('vendor/tf.min.js');
+    // Inizializza esplicitamente il backend: alcuni dispositivi Android Chrome
+    // ritardano la selezione del backend finché non viene eseguita la prima inferenza.
+    await tf.ready();
+    console.info('[Scan3D] TensorFlow backend:', tf.getBackend());
     await Promise.all([loadScript('vendor/mobilenet.min.js'), loadScript('vendor/GLTFLoader.js')]
       .map(p => p.catch(e => { throw new Error('script non caricato: ' + e.message); })));
     this.say('Scarico il modello di riconoscimento…');
@@ -475,11 +479,15 @@ class Scan3D extends HTMLElement {
     const values = [];
     for (let i = 0; i < canvases.length; i += 8) {
       const chunk = canvases.slice(i, i + 8);
-      const input = tf.tidy(() => tf.stack(chunk.map(c => tf.browser.fromPixels(c))));
-      const out = this.net.infer(input, true);
-      const unit = tf.tidy(() => out.div(out.norm(2, 1, true)));
-      values.push(...await unit.array());
-      tf.dispose([input, out, unit]);
+      let input, out, unit;
+      try {
+        input = tf.tidy(() => tf.stack(chunk.map(c => tf.browser.fromPixels(c))));
+        out = this.net.infer(input, true);
+        unit = tf.tidy(() => out.div(out.norm(2, 1, true)));
+        values.push(...await unit.array());
+      } finally {
+        tf.dispose([input, out, unit].filter(Boolean));
+      }
     }
     return values;
   }
@@ -489,6 +497,9 @@ class Scan3D extends HTMLElement {
   async match(source) {
     const refs = [...this.refs];
     if (!refs.length) return { ok: false, score: 0 };
+    const width = source.videoWidth || source.width;
+    const height = source.videoHeight || source.height;
+    if (!width || !height) throw new Error('Fotogramma non ancora disponibile (dimensioni video nulle).');
     const probe = (await this.embed([crop(source, 1, 0.9)]))[0];
     const rank = refs.map(r => ({
       r,
@@ -620,8 +631,31 @@ class Scan3D extends HTMLElement {
     // consenso nel tempo: piu robusto del margine istantaneo. La stessa classe deve
     // restare al top per 3 degli ultimi 6 fotogrammi, con punteggio medio oltre la soglia
     const storia = [];
+    let cpuFallback = false;
     while (this.stream === stream) {
-      const m = await this.match(this.$('video'));
+      let m;
+      try {
+        m = await this.match(this.$('video'));
+      } catch (e) {
+        console.error('[Scan3D] Errore durante il riconoscimento:', e);
+        // Fallback mirato: su alcuni Android Chrome il backend WebGL può fallire
+        // durante l'inferenza. Riprova con il backend CPU, più lento ma compatibile.
+        if (!cpuFallback && tf.getBackend() === 'webgl' && typeof tf.setBackend === 'function') {
+          cpuFallback = true;
+          try {
+            this.say('Ottimizzo il riconoscimento per questo dispositivo…');
+            await tf.setBackend('cpu');
+            await tf.ready();
+            console.info('[Scan3D] Backend di riserva attivo:', tf.getBackend());
+            continue;
+          } catch (fallbackError) {
+            console.error('[Scan3D] Fallback CPU non disponibile:', fallbackError);
+          }
+        }
+        this.say('Errore nel riconoscimento: ' + (e.message || 'motore AI non disponibile') + '. Ricarica la pagina e riprova.');
+        this.stop();
+        return;
+      }
       if (this.stream !== stream) return;
       storia.push({ name: m.ok && m.ref ? m.ref.name : null, score: m.score, ref: m.ok ? m.ref : null });
       if (storia.length > 6) storia.shift();
