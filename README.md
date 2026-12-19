@@ -129,3 +129,13 @@ Mantieni questi file e cartelle: sono usati dall'applicazione per la visualizzaz
 ## Licenza e attribuzioni
 
 Consulta `LICENSE` e `riferimenti/ATTRIBUZIONE.md` per le informazioni sulle licenze e le attribuzioni delle risorse incluse.
+
+## Prestazioni sui telefoni lenti
+
+Il riconoscimento si adatta al dispositivo:
+
+- **Backend AI**: prova WebGL, poi WASM (incluso in `vendor/wasm/`), poi CPU. Su mobile gli embedding WebGL vengono verificati contro il catalogo; se non sono coerenti si passa automaticamente a WASM.
+- **Livelli** `full` / `lite` / `ultra`: meno classi candidate, meno ritagli e meno conferme sui dispositivi lenti. Se i fotogrammi risultano lenti il livello scende da solo.
+- **Meno inferenze per fotogramma**: un ritaglio per rapporto d'aspetto distinto, non uno per ogni immagine del catalogo (prima fino a ~150 inferenze a fotogramma).
+- Fotocamera a 640×480 su Android, rendering 3D senza antialiasing sui telefoni lenti, interfaccia che non si blocca durante l'inferenza.
+- Parametri per le prove: `?lite=1`, `?backend=webgl|wasm|cpu`, `?tier=full|lite|ultra`.
