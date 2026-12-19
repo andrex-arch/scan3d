@@ -28,6 +28,31 @@ const TIERS = {
   lite:  { classi: 5, aspetti: 2, scale: [1, 0.7], conferme: 4, finestra: 6, pausa: 100, batch: 1 },
   ultra: { classi: 5, aspetti: 2, scale: [1, 0.7], conferme: 4, finestra: 6, pausa: 50,  batch: 1 }
 };
+// Istantanea del fotogramma (max 640 px): su un telefono lento un riconoscimento dura secondi
+// e il video continua a scorrere; tutti i ritagli devono venire dallo STESSO fotogramma.
+function snapshot(src) {
+  const W = src.videoWidth || src.width, H = src.videoHeight || src.height;
+  const k = Math.min(1, 640 / Math.max(W, H));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+// miniatura 16x16 in grigi, senza la luminosità media (resiste all'esposizione automatica)
+function thumb(src) {
+  const c = document.createElement('canvas'); c.width = c.height = 16;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(src, 0, 0, 16, 16);
+  const d = x.getImageData(0, 0, 16, 16).data, g = new Float32Array(256);
+  let m = 0;
+  for (let i = 0; i < 256; i++) { g[i] = (d[i*4] * 0.3 + d[i*4+1] * 0.59 + d[i*4+2] * 0.11) / 255; m += g[i]; }
+  m /= 256;
+  for (let i = 0; i < 256; i++) g[i] -= m;
+  return g;
+}
+// 0 = identiche; > ~0.08 = inquadratura cambiata (camera spostata, altro oggetto)
+function diffThumb(a, b) { let s = 0; for (let i = 0; i < 256; i++) s += Math.abs(a[i] - b[i]); return s / 256; }
+const SOGLIA_MOVIMENTO = 0.08;
 const yieldUI = () => new Promise(ok => setTimeout(ok, 0));
 function dot(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
 const loadScript = src => new Promise((ok, ko) => {
@@ -581,6 +606,8 @@ class Scan3D extends HTMLElement {
     const width = source.videoWidth || source.width;
     const height = source.videoHeight || source.height;
     if (!width || !height) throw new Error('Fotogramma non ancora disponibile (dimensioni video nulle).');
+    source = snapshot(source);
+    const miniatura = thumb(source);
     const probe = (await this.embed([crop(source, 1, 0.9)]))[0];
     const rank = refs.map(r => ({ r, s: Math.max(...r.vectors.map(u => dot(u, probe))) }))
       .sort((a, b) => b.s - a.s);
@@ -618,7 +645,7 @@ class Scan3D extends HTMLElement {
     // Soglia e margine più severi riducono i falsi positivi tra componenti simili.
     const ok = best.score * 100 >= +(this.getAttribute('soglia') || 68) &&
       (!second || best.score - second.score > +(this.getAttribute('margine') || 0.05));
-    return { ...best, ok, secondScore: second ? second.score : 0 };
+    return { ...best, ok, secondScore: second ? second.score : 0, thumb: miniatura };
   }
   show(ref, score) {
     const ar = !!this.stream; // se arriva dalla livecam, resta in realta aumentata
@@ -764,6 +791,7 @@ class Scan3D extends HTMLElement {
     // consenso nel tempo: piu robusto del margine istantaneo. La stessa classe deve
     // restare al top per 3 degli ultimi 6 fotogrammi, con punteggio medio oltre la soglia
     const storia = [];
+    this.ultima = null;
     let cpuFallback = false;
     while (this.stream === stream) {
       let m;
@@ -791,6 +819,19 @@ class Scan3D extends HTMLElement {
         return;
       }
       if (this.stream !== stream) return;
+      // Il risultato vale per il fotogramma di quando è iniziato il calcolo. Se nel frattempo
+      // l'inquadratura è cambiata, scarta il risultato e il consenso accumulato (niente "sfasamento").
+      const video = this.$('video');
+      const adesso = video.videoWidth ? thumb(video) : null;
+      const mosso = (adesso && m.thumb && diffThumb(adesso, m.thumb) > SOGLIA_MOVIMENTO) ||
+        (this.ultima && m.thumb && diffThumb(this.ultima, m.thumb) > SOGLIA_MOVIMENTO);
+      this.ultima = adesso || m.thumb;
+      if (mosso) {
+        storia.length = 0;
+        this.say('Tieni fermo il telefono sul componente: il riconoscimento richiede qualche istante.');
+        await new Promise(ok => setTimeout(ok, this.T.pausa));
+        continue;
+      }
       storia.push({ name: m.ok && m.ref ? m.ref.name : null, score: m.score, ref: m.ok ? m.ref : null });
       // Diagnostica: mostra il miglior candidato anche quando non supera
       // le soglie, così si distingue un punteggio basso da un margine insufficiente.

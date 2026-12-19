@@ -138,5 +138,6 @@ Il riconoscimento si adatta al dispositivo:
 - **Livelli** `full` / `lite` / `ultra`: cambiano solo batch e pause, non la precisione: classi, ritagli e conferme sono identici su tutti i dispositivi. I telefoni lenti sono più lenti ma riconoscono come gli altri.
 - WebGL a precisione ridotta (16 bit, tipico delle GPU lente) viene scartato a favore di WASM.
 - **Meno inferenze per fotogramma**: un ritaglio per rapporto d'aspetto distinto, non uno per ogni immagine del catalogo (prima fino a ~150 inferenze a fotogramma).
+- **Nessuno sfasamento**: ogni riconoscimento lavora su un'istantanea unica del fotogramma e il risultato viene scartato se nel frattempo l'inquadratura è cambiata (sui telefoni lenti ogni calcolo dura secondi). Tieni fermo il telefono sul componente.
 - Fotocamera a 640×480 su Android, rendering 3D senza antialiasing sui telefoni lenti, interfaccia che non si blocca durante l'inferenza.
 - Parametri per le prove: `?lite=1`, `?backend=webgl|wasm|cpu`, `?tier=full|lite|ultra`.
