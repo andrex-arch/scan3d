@@ -5,10 +5,31 @@
 const AI_SCRIPTS = ['vendor/tf.min.js', 'vendor/mobilenet.min.js', 'vendor/GLTFLoader.js'];
 // Unica lista autorizzata: vengono riconosciute/caricate solo categorie con un GLB
 // presente nella cartella modelli-personali/. Non usare asset remoti o fallback.
+const SOGLIA_VERIFICA = 0.75; // la similarità normale è ~0.83: sotto 0.65 gli embedding WebGL sono rovinati
 const MODELLI_PERSONALI = new Set([
   'scheda-video', 'scheda-madre', 'alimentatore', 'ram',
   'dissipatore', 'ventola', 'hard-disk', 'case'
 ]);
+// ---- profilo prestazioni ---------------------------------------------------
+// I telefoni lenti non reggono decine di inferenze MobileNet per fotogramma:
+// il riconoscimento si adatta al dispositivo (livelli full / lite / ultra).
+// Parametri URL utili per le prove: ?lite=1|0, ?backend=webgl|wasm|cpu, ?tier=full|lite|ultra
+const PARAMS = new URLSearchParams(location.search);
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const IS_MOBILE = /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
+const LOW_END = PARAMS.has('lite') ? PARAMS.get('lite') !== '0'
+  : IS_MOBILE && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
+const TIERS = {
+  // La precisione del riconoscimento è IDENTICA in tutti i livelli (stesse classi, ritagli
+  // e conferme): i livelli cambiano solo il modo di eseguire il lavoro (batch, pause).
+  // Ridurre classi/ritagli/conferme sui telefoni lenti faceva sbagliare il riconoscimento.
+  // classi: classi candidate; aspetti: ritagli per classe; conferme/finestra: consenso nel tempo
+  full:  { classi: 5, aspetti: 2, scale: [1, 0.7], conferme: 4, finestra: 6, pausa: 250, batch: 8 },
+  lite:  { classi: 5, aspetti: 2, scale: [1, 0.7], conferme: 4, finestra: 6, pausa: 100, batch: 1 },
+  ultra: { classi: 5, aspetti: 2, scale: [1, 0.7], conferme: 4, finestra: 6, pausa: 50,  batch: 1 }
+};
+const yieldUI = () => new Promise(ok => setTimeout(ok, 0));
+function dot(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
 const loadScript = src => new Promise((ok, ko) => {
   const s = document.createElement('script');
   s.src = src; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); };
@@ -335,8 +356,8 @@ class Scan3D extends HTMLElement {
     const canvas = this.$('canvas');
     this.noGL = !webglOK();
     if (!this.noGL) {
-      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2.5));
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW_END, alpha: true });
+      this.renderer.setPixelRatio(LOW_END ? 1 : Math.min(devicePixelRatio, IS_MOBILE ? 2 : 2.5));
       this.renderer.outputEncoding = THREE.sRGBEncoding;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.15;
@@ -414,21 +435,11 @@ class Scan3D extends HTMLElement {
     this.say('Scarico le librerie…');
     // tf.min.js deve caricare PRIMA: mobilenet.min.js legge global.tf al caricamento
     await loadScript('vendor/tf.min.js');
-    // Android Chrome può produrre embedding WebGL diversi da quelli usati
-    // per generare il catalogo. Su Android preferiamo CPU per verificare
-    // la compatibilità numerica; se non è disponibile, manteniamo il backend
-    // selezionato automaticamente.
-    const isAndroid = /Android/i.test(navigator.userAgent);
-    if (isAndroid && typeof tf.setBackend === 'function') {
-      try {
-        const selected = await tf.setBackend('cpu');
-        if (selected) console.info('[Scan3D] Android: backend CPU attivato');
-      } catch (e) {
-        console.warn('[Scan3D] Backend CPU non disponibile, uso quello predefinito:', e);
-      }
-    }
-    await tf.ready();
-    console.info('[Scan3D] TensorFlow backend:', tf.getBackend());
+    // Il backend viene scelto in base al dispositivo (webgl -> wasm -> cpu) e, su mobile,
+    // verificato dopo il caricamento del catalogo (vedi verificaBackend).
+    await this.cambiaBackend(PARAMS.get('backend') ? [PARAMS.get('backend'), 'wasm', 'cpu'] : ['webgl', 'wasm', 'cpu']);
+    if (!this.T) this.impostaTier();
+    console.info('[Scan3D] TensorFlow backend:', tf.getBackend(), '- livello:', this.tier, LOW_END ? '(dispositivo lento)' : '');
     await Promise.all([loadScript('vendor/mobilenet.min.js'), loadScript('vendor/GLTFLoader.js')]
       .map(p => p.catch(e => { throw new Error('script non caricato: ' + e.message); })));
     this.say('Scarico il modello di riconoscimento…');
@@ -439,8 +450,9 @@ class Scan3D extends HTMLElement {
       if (res.ok) {
         for (const r of await res.json()) {
           if (!MODELLI_PERSONALI.has(r.model)) continue;
-          this.refs.push({ name: r.name, model: r.model, credit: r.credit || '', aspect: r.aspect, vectors: r.vectors });
+          this.refs.push({ name: r.name, model: r.model, credit: r.credit || '', aspect: r.aspect, file: r.file, vectors: r.vectors.map(v => Float32Array.from(v)) });
         }
+        await this.verificaBackend();
         this.say(this.refs.length ? 'Pronto: inquadra un componente (scheda madre, scheda video, alimentatore, RAM, ventola, hard disk, case…).' : 'Riconoscimento non disponibile: nessuna immagine configurata.');
         return;
       }
@@ -484,21 +496,79 @@ class Scan3D extends HTMLElement {
     if (this.refs.length) this.say('Pronto: inquadra un componente (scheda madre, scheda video, alimentatore, RAM, ventola, hard disk, case…).');
     else if (!this.$('#msg').textContent.startsWith('Errore')) this.say('Riconoscimento non disponibile: nessuna immagine configurata.');
   }
+  // prova i backend nell'ordine dato; ritorna true se uno funziona
+  async cambiaBackend(lista) {
+    for (const nome of [...new Set(lista)]) {
+      try {
+        if (nome === 'wasm') {
+          if (!tf.wasm) await loadScript('vendor/wasm/tf-backend-wasm.min.js');
+          tf.wasm.setWasmPaths(new URL('vendor/wasm/', document.baseURI).href);
+        }
+        if (tf.getBackend() === nome || await tf.setBackend(nome)) {
+          await tf.ready();
+          if (tf.getBackend() === nome) { this.impostaTier(); return true; }
+        }
+      } catch (e) { console.warn(`[Scan3D] backend ${nome} non disponibile`, e); }
+    }
+    return false;
+  }
+  impostaTier(forza) {
+    const b = tf.getBackend();
+    this.tier = forza || PARAMS.get('tier') ||
+      (b === 'webgl' ? (LOW_END ? 'lite' : 'full') : b === 'wasm' ? 'lite' : 'ultra');
+    this.T = TIERS[this.tier];
+    if (this.tier !== 'full' && this.renderer) this.renderer.setPixelRatio(1);
+  }
+  // su mobile controlla che gli embedding WebGL siano coerenti con il catalogo
+  // (alcune GPU mobili hanno precisione ridotta): altrimenti passa a WASM/CPU
+  async verificaBackend() {
+    if (tf.getBackend() !== 'webgl' || !IS_MOBILE || PARAMS.has('backend')) return;
+    try {
+      // GPU lente: WebGL a 16 bit -> embedding alterati e riconoscimento sbagliato. Si evita del tutto.
+      const prec = tf.backend().floatPrecision ? tf.backend().floatPrecision() : 32;
+      console.info('[Scan3D] precisione WebGL:', prec, 'bit');
+      if (prec < 32) throw new Error('WebGL a precisione ridotta (' + prec + ' bit)');
+      const r = this.refs.find(x => x.file);
+      if (!r) return;
+      const img = await loadImage(new URL('riferimenti/' + r.file, document.baseURI).href);
+      const v = (await this.embed([crop(img, r.aspect, 1)]))[0];
+      const sim = Math.max(...r.vectors.map(u => dot(u, v)));
+      console.info('[Scan3D] verifica WebGL, similarità con il catalogo:', sim.toFixed(3));
+      if (sim < SOGLIA_VERIFICA) throw new Error('embedding WebGL non coerenti (' + sim.toFixed(2) + ')');
+    } catch (e) {
+      console.warn('[Scan3D] WebGL scartato:', e);
+      await this.cambiaBackend(['wasm', 'cpu']);
+    }
+  }
+  // se i fotogrammi sono troppo lenti scala a un livello più leggero (mai il contrario)
+  adatta(ms) {
+    if (!this.warm) { this.warm = true; return; } // il 1° fotogramma include la compilazione degli shader
+    this.ms = this.ms ? this.ms * 0.6 + ms * 0.4 : ms;
+    const next = { full: ['lite', 1800], lite: ['ultra', 4500] }[this.tier];
+    if (next && this.ms > next[1]) {
+      console.info(`[Scan3D] fotogrammi lenti (${Math.round(this.ms)} ms): livello ${next[0]}`);
+      this.impostaTier(next[0]); this.ms = 0;
+    }
+  }
   async embed(canvases) {
     // a chunk: su telefono la GPU ha un limite di texture (es. 4096) e uno stack
-    // di tante immagini supera quel limite -> errore "texture size greater than maximum"
-    const values = [];
-    for (let i = 0; i < canvases.length; i += 8) {
-      const chunk = canvases.slice(i, i + 8);
+    // di tante immagini supera quel limite -> errore "texture size greater than maximum".
+    // Su WASM/CPU un'immagine alla volta, cedendo il controllo alla UI tra una e l'altra
+    // (altrimenti la pagina si blocca per secondi).
+    const values = [], size = tf.getBackend() === 'webgl' ? (this.T ? this.T.batch : 8) : 1;
+    for (let i = 0; i < canvases.length; i += size) {
+      const chunk = canvases.slice(i, i + size);
       let input, out, unit;
       try {
         input = tf.tidy(() => tf.stack(chunk.map(c => tf.browser.fromPixels(c))));
         out = this.net.infer(input, true);
         unit = tf.tidy(() => out.div(out.norm(2, 1, true)));
-        values.push(...await unit.array());
+        const flat = await unit.data(), d = flat.length / chunk.length;
+        for (let k = 0; k < chunk.length; k++) values.push(flat.slice(k * d, (k + 1) * d));
       } finally {
         tf.dispose([input, out, unit].filter(Boolean));
       }
+      if (size === 1 && i + 1 < canvases.length) await yieldUI();
     }
     return values;
   }
@@ -506,27 +576,35 @@ class Scan3D extends HTMLElement {
   // 1 solo embedding per scremare le classi impossibili (veloce anche su telefono),
   // poi crops multipli solo per le 5 classi candidate
   async match(source) {
-    const refs = [...this.refs];
+    const refs = this.refs, T = this.T || TIERS.full;
     if (!refs.length) return { ok: false, score: 0 };
     const width = source.videoWidth || source.width;
     const height = source.videoHeight || source.height;
     if (!width || !height) throw new Error('Fotogramma non ancora disponibile (dimensioni video nulle).');
     const probe = (await this.embed([crop(source, 1, 0.9)]))[0];
-    const rank = refs.map(r => ({
-      r,
-      s: Math.max(...r.vectors.map(u => u.reduce((sum, x, i) => sum + x * probe[i], 0)))
-    })).sort((a, b) => b.s - a.s);
-    const names = [...new Set(rank.map(x => x.r.name))].slice(0, 5);
-    const active = refs.filter(r => names.includes(r.name));
-    const crops = [];
-    for (const r of active) for (const scale of [1, 0.7]) crops.push(crop(source, r.aspect, scale));
+    const rank = refs.map(r => ({ r, s: Math.max(...r.vectors.map(u => dot(u, probe))) }))
+      .sort((a, b) => b.s - a.s);
+    const names = [...new Set(rank.map(x => x.r.name))].slice(0, T.classi);
+    if (this.tier !== 'full') await yieldUI();
+    // un ritaglio per ogni rapporto d'aspetto distinto delle migliori immagini di ogni classe
+    // (prima ogni immagine del catalogo produceva i suoi ritagli: fino a ~150 inferenze a fotogramma)
+    const crops = [], owner = [];
+    for (const nome of names) {
+      const aspects = [];
+      for (const x of rank) {
+        if (x.r.name !== nome) continue;
+        if (!aspects.some(a => Math.abs(a - x.r.aspect) < 0.15)) aspects.push(x.r.aspect);
+        if (aspects.length >= T.aspetti) break;
+      }
+      for (const a of aspects) for (const sc of T.scale) { crops.push(crop(source, a, sc)); owner.push(nome); }
+    }
     const q = await this.embed(crops);
     // per ogni classe la media dei 3 migliori match: piu robusta del massimo singolo
     const per = {};
-    active.forEach((r, n) => {
-      for (const v of q.slice(n * 2, n * 2 + 2)) for (const u of r.vectors) {
-        const score = u.reduce((sum, x, i) => sum + x * v[i], 0);
-        (per[r.name] = per[r.name] || []).push({ ref: r, score });
+    q.forEach((v, n) => {
+      for (const r of refs) {
+        if (r.name !== owner[n]) continue;
+        for (const u of r.vectors) (per[r.name] = per[r.name] || []).push({ ref: r, score: dot(u, v) });
       }
     });
     const scores = {};
@@ -553,9 +631,10 @@ class Scan3D extends HTMLElement {
     }
     this.ref = ref; this.img = ref.img; this.name = ref.name; this.build();
     if (ar && this.renderer) { // in AR il modello ruota lentamente da solo
-      const spin = () => {
+      let ultimo = 0;
+      const spin = t => {
         if (!this.stream || !this.mesh || this.xrSession) return;
-        this.mesh.rotation.y += 0.008; this.draw();
+        if (this.tier === 'full' || t - ultimo >= 33) { ultimo = t; this.mesh.rotation.y += 0.008; this.draw(); }
         requestAnimationFrame(spin);
       };
       requestAnimationFrame(spin);
@@ -616,7 +695,9 @@ class Scan3D extends HTMLElement {
       // Apri subito la fotocamera: il caricamento AI prosegue dopo la comparsa del video.
       this.say('Attivazione della fotocamera…');
       this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+        video: { facingMode: { ideal: 'environment' },
+          width: { ideal: IS_ANDROID || LOW_END ? 640 : 1280 }, height: { ideal: IS_ANDROID || LOW_END ? 480 : 960 },
+          frameRate: { ideal: 24, max: 30 } },
         audio: false
       });
       v.srcObject = this.stream;
@@ -687,7 +768,9 @@ class Scan3D extends HTMLElement {
     while (this.stream === stream) {
       let m;
       try {
+        const t0 = performance.now();
         m = await this.match(this.$('video'));
+        this.adatta(performance.now() - t0);
       } catch (e) {
         console.error('[Scan3D] Errore durante il riconoscimento:', e);
         // Fallback mirato: su alcuni Android Chrome il backend WebGL può fallire
@@ -696,8 +779,7 @@ class Scan3D extends HTMLElement {
           cpuFallback = true;
           try {
             this.say('Ottimizzo il riconoscimento per questo dispositivo…');
-            await tf.setBackend('cpu');
-            await tf.ready();
+            if (!await this.cambiaBackend(['wasm', 'cpu'])) throw new Error('nessun backend di riserva');
             console.info('[Scan3D] Backend di riserva attivo:', tf.getBackend());
             continue;
           } catch (fallbackError) {
@@ -716,7 +798,7 @@ class Scan3D extends HTMLElement {
       const percentuale = Math.round((m.score || 0) * 100);
       const distacco = Math.round(((m.score || 0) - (m.secondScore || 0)) * 100);
       this.$('#msg').dataset.diagnostica = `${candidato}: ${percentuale}% (distacco ${distacco} punti; backend ${tf.getBackend()})`;
-      if (storia.length > 6) storia.shift();
+      if (storia.length > this.T.finestra) storia.shift();
       const conteggi = {};
       for (const f of storia) if (f.name) (conteggi[f.name] = conteggi[f.name] || []).push(f);
       let bestN = null, bestC = 0, bestAvg = 0;
@@ -725,14 +807,14 @@ class Scan3D extends HTMLElement {
         if (c > bestC || (c === bestC && avg > bestAvg)) { bestN = n; bestC = c; bestAvg = avg; }
       }
       const soglia = +(this.getAttribute('soglia') || 68) / 100;
-      if (bestN && bestC >= 4 && bestAvg >= soglia) {
+      if (bestN && bestC >= this.T.conferme && bestAvg >= soglia) {
         const frame = storia.filter(f => f.name === bestN).pop();
         return this.show(frame.ref, bestAvg);
       }
       this.say(bestN
-        ? `Verifico il riferimento… ${bestN} ${Math.round(bestAvg * 100)}% (${bestC}/4 conferme). Inquadra bene l’immagine del catalogo.`
+        ? `Verifico il riferimento… ${bestN} ${Math.round(bestAvg * 100)}% (${bestC}/${this.T.conferme} conferme). Inquadra bene l’immagine del catalogo.`
         : `Cerco… ${this.$('#msg').dataset.diagnostica || 'inquadra una delle immagini presenti nel catalogo.'}`);
-      await new Promise(ok => setTimeout(ok, 250));
+      await new Promise(ok => setTimeout(ok, this.T.pausa));
     }
   }
   stop(clearModel = false) {
